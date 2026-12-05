@@ -326,7 +326,7 @@ jobs:
           docker run --rm -i --entrypoint /opt/stackstate-agent/embedded/bin/python3 "${LOCAL_IMAGE}" - < scripts/test_embedded_python_security.py
 
       - name: Scan agent image, report-only (Trivy and Grype vulnerabilities, VEX-aware, plus Trivy secrets)
-        uses: StackVista/image-pipeline/.github/actions/scan-image@79dd6718168651ffc846eed98c3c0cb646eb15a0 # v1.0.1
+        uses: StackVista/image-pipeline/.github/actions/scan-image@692f34a952941ed043fb1145de4933206108c5e1 # v1.0.2
         env:
           GRYPE_NAME: stackstate-k8s-agent
         with:
@@ -402,7 +402,7 @@ jobs:
 
       - name: Resolve canonical OCI labels
         id: oci
-        uses: StackVista/image-pipeline/.github/actions/apply-oci-labels@79dd6718168651ffc846eed98c3c0cb646eb15a0 # v1.0.1
+        uses: StackVista/image-pipeline/.github/actions/apply-oci-labels@692f34a952941ed043fb1145de4933206108c5e1 # v1.0.2
         with:
           image-name: stackstate-k8s-agent
           tag: ${{ steps.image.outputs.tag }}
@@ -416,7 +416,7 @@ jobs:
 
       - name: Build, publish, and sign architecture image
         id: publish
-        uses: StackVista/image-pipeline/.github/actions/push-single-arch@79dd6718168651ffc846eed98c3c0cb646eb15a0 # v1.0.1
+        uses: StackVista/image-pipeline/.github/actions/push-single-arch@692f34a952941ed043fb1145de4933206108c5e1 # v1.0.2
         with:
           image: ${{ env.IMAGE }}
           tag: ${{ steps.image.outputs.tag }}
@@ -480,7 +480,7 @@ jobs:
           echo "tag=$(printf '%s' "${SOURCE_SHA}" | cut -c1-8)" >> "${GITHUB_OUTPUT}"
 
       - name: Merge and sign multi-architecture manifest
-        uses: StackVista/image-pipeline/.github/actions/merge-multiarch@79dd6718168651ffc846eed98c3c0cb646eb15a0 # v1.0.1
+        uses: StackVista/image-pipeline/.github/actions/merge-multiarch@692f34a952941ed043fb1145de4933206108c5e1 # v1.0.2
         with:
           image: quay.io/stackstate/stackstate-k8s-agent
           tag: ${{ steps.image.outputs.tag }}
@@ -529,7 +529,7 @@ jobs:
         run: ./.github/scripts/install-deb-s3.sh .github/deb-s3-gems.sha256
 
       - name: Assume the pre-release publishing role
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AGENT_PRERELEASE_ROLE_ARN }}
           aws-region: eu-west-1
@@ -613,7 +613,7 @@ jobs:
           name: agent-install-script
 
       - name: Assume the pre-release publishing role
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AGENT_PRERELEASE_ROLE_ARN }}
           aws-region: eu-west-1
