@@ -13,8 +13,8 @@ require (
 	github.com/DataDog/datadog-agent/pkg/proto v0.78.3-rc.2
 	github.com/DataDog/sketches-go v1.4.8
 	github.com/stretchr/testify v1.12.1
-	go.opentelemetry.io/collector/pdata v1.57.0
-	google.golang.org/protobuf v1.36.11
+	go.opentelemetry.io/collector/pdata v1.70.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -70,7 +70,7 @@ require (
 	github.com/tklauser/go-sysconf v0.3.16 // indirect
 	github.com/tklauser/numcpus v0.11.0 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
-	go.opentelemetry.io/collector/featuregate v1.57.0 // indirect
+	go.opentelemetry.io/collector/featuregate v1.70.0 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.4 // indirect
