@@ -32,7 +32,7 @@ require (
 	go.opentelemetry.io/collector/component v1.70.0 // indirect
 	go.opentelemetry.io/collector/consumer v1.70.0
 	go.opentelemetry.io/collector/pdata v1.70.0
-	go.opentelemetry.io/collector/processor/processortest v0.150.0
+	go.opentelemetry.io/collector/processor/processortest v0.156.0
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/metric v1.47.0
 	go.uber.org/atomic v1.11.0
@@ -55,11 +55,11 @@ require (
 	github.com/DataDog/datadog-agent/pkg/trace/otel v0.78.3-rc.2
 	github.com/DataDog/datadog-agent/pkg/trace/stats v0.78.3-rc.2
 	github.com/DataDog/datadog-agent/pkg/trace/traceutil v0.78.3-rc.2
-	github.com/shirou/gopsutil/v4 v4.26.3
+	github.com/shirou/gopsutil/v4 v4.26.5
 	go.opentelemetry.io/collector/component/componenttest v0.164.0
 )
 
-require go.opentelemetry.io/collector/processor v1.57.0 // indirect
+require go.opentelemetry.io/collector/processor v1.62.0 // indirect
 
 require go.opentelemetry.io/collector/internal/componentalias v0.164.0 // indirect
 
@@ -67,8 +67,8 @@ require (
 	github.com/hashicorp/go-version v1.9.0 // indirect
 	go.opentelemetry.io/collector/consumer/xconsumer v0.164.0 // indirect
 	go.opentelemetry.io/collector/featuregate v1.70.0 // indirect
-	go.opentelemetry.io/collector/processor/processorhelper v0.150.0 // indirect
-	go.opentelemetry.io/collector/processor/xprocessor v0.150.0 // indirect
+	go.opentelemetry.io/collector/processor/processorhelper v0.156.0 // indirect
+	go.opentelemetry.io/collector/processor/xprocessor v0.156.0 // indirect
 )
 
 require (
@@ -119,8 +119,9 @@ require (
 	github.com/vmihailenco/tagparser v0.1.2 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
-	go.opentelemetry.io/collector/component/componentstatus v0.150.0 // indirect
+	go.opentelemetry.io/collector/component/componentstatus v0.156.0 // indirect
 	go.opentelemetry.io/collector/confmap v1.70.0 // indirect
+	go.opentelemetry.io/collector/confmap/xconfmap v0.156.0 // indirect
 	go.opentelemetry.io/collector/consumer/consumertest v0.164.0 // indirect
 	go.opentelemetry.io/collector/exporter/exportertest v0.164.0 // indirect
 	go.opentelemetry.io/collector/extension/extensiontest v0.164.0 // indirect
@@ -338,3 +339,5 @@ replace (
 )
 
 replace github.com/go-openapi/testify/v2 => github.com/go-openapi/testify/v2 v2.4.1
+
+replace go.opentelemetry.io/collector/confmap/xconfmap v0.156.0 => go.opentelemetry.io/collector/confmap/xconfmap v0.150.0
