@@ -22,8 +22,13 @@
         "rebaseWhen": "behind-base-branch"
       },
       {
+        "matchManagers": ["dockerfile"],
+        "matchFileNames": ["!Dockerfiles/agent/Dockerfile", "!Dockerfiles/cluster-agent/Dockerfile"],
+        "enabled": false
+      },
+      {
         "description": "Keep e2e fixtures out of updates; their Go modules are workspace members and stay in",
-        "matchManagers": ["dockerfile", "docker-compose"],
+        "matchManagers": ["docker-compose"],
         "matchFileNames": ["test/**"],
         "enabled": false
       },
