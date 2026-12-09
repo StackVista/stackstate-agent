@@ -43,8 +43,8 @@ func init() {
 	encoding.RegisterCompressor(&compressor{})
 }
 
-// SetMaxRecvMsgSize raises the window bound to the largest message size any
-// gRPC server in the process accepts; it never lowers the bound.
+// SetMaxRecvMsgSize raises the window bound to the largest message size a
+// configured gRPC receiver accepts; it never lowers the bound.
 func SetMaxRecvMsgSize(size int) {
 	if size <= 0 {
 		return
