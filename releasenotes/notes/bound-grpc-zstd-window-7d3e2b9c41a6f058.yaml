@@ -1,0 +1,6 @@
+security:
+  - |
+    Bound the window of the process-wide gRPC zstd decoder so a small crafted
+    request can no longer force a large allocation (GHSA-vf52-ppm4-c35w for
+    go.opentelemetry.io/collector/config/configgrpc). The bound follows the
+    largest configured OTLP gRPC receive size, with an 8 MiB floor.

@@ -38,9 +38,11 @@ import (
 	"github.com/DataDog/datadog-agent/comp/otelcol/otlp/components/processor/infraattributesprocessor"
 	"github.com/DataDog/datadog-agent/comp/otelcol/otlp/datatype"
 	"github.com/DataDog/datadog-agent/comp/otelcol/otlp/internal/configutils"
+	coreconfig "github.com/DataDog/datadog-agent/pkg/config/setup"
 	"github.com/DataDog/datadog-agent/pkg/logs/message"
 	"github.com/DataDog/datadog-agent/pkg/serializer"
 	"github.com/DataDog/datadog-agent/pkg/util/flavor"
+	grpczstd "github.com/DataDog/datadog-agent/pkg/util/grpc/zstd"
 	"github.com/DataDog/datadog-agent/pkg/util/log"
 	zapAgent "github.com/DataDog/datadog-agent/pkg/util/log/zap"
 	"github.com/DataDog/datadog-agent/pkg/util/otel"
@@ -267,6 +269,8 @@ func NewPipelineFromAgentConfig(
 	if err := checkAndUpdateCfg(cfg, pcfg, logsAgentChannel); err != nil {
 		return nil, err
 	}
+	// The process-wide zstd decoder must accept frames this receiver allows.
+	grpczstd.SetMaxRecvMsgSize(cfg.GetInt(coreconfig.OTLPReceiverSection+".protocols.grpc.max_recv_msg_size_mib") << 20)
 	p, err := NewPipeline(pcfg, s, logsAgentChannel, tagger, hostname, telemetry)
 	if err != nil {
 		pipelineError.Store(fmt.Errorf("failed to build pipeline: %w", err))

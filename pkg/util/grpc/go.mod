@@ -10,6 +10,7 @@ require (
 	github.com/DataDog/datadog-agent/pkg/util/log v0.78.3-rc.2
 	github.com/DataDog/datadog-agent/pkg/util/system v0.78.3-rc.2
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0
+	github.com/klauspost/compress v1.20.2
 	github.com/mdlayher/vsock v1.2.1
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/grpc v1.84.0
