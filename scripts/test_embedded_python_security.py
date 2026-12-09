@@ -6,7 +6,9 @@ import io
 import json
 import os
 import platform
+import re
 import shutil
+import ssl
 import stringprep
 import sys
 import tarfile
@@ -116,6 +118,18 @@ class EmbeddedPythonSecurityTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(name.encode("idna"), encoded)
         self.assertEqual("example.invalid".encode("idna"), b"example.invalid")
+
+    def test_linked_openssl_carries_3_5_10_fixes(self):
+        name, version = ssl.OPENSSL_VERSION.split()[:2]
+        self.assertEqual(name, "OpenSSL")
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (3, 5, 10))
+
+    def test_embedded_krb5_carries_kdb_log_fix(self):
+        # CVE-2025-24528 is fixed from krb5 1.22; libkrb5 does not export its brand symbol.
+        library = Path(sys.executable).resolve().parents[1] / "lib" / "libkrb5.so.3"
+        brand = re.search(rb"KRB5_BRAND: \S+ (\d+)\.(\d+)(?:\.(\d+))?", library.read_bytes())
+        self.assertIsNotNone(brand)
+        self.assertGreaterEqual(tuple(int(part or 0) for part in brand.groups()), (1, 22, 3))
 
     def test_tarfile_hardlink_relocation(self):
         # CPython gh-157190's test_sneaky_hardlink_relocation, also exercised

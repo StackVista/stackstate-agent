@@ -116,11 +116,11 @@ http_archive(
     patches = [
         "//deps/openssl:0001-Set-the-install-name-to-use-rpath-instead-of-absolut.patch",
     ],
-    sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
-    strip_prefix = "openssl-3.5.9",
+    sha256 = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+    strip_prefix = "openssl-3.5.10",
     urls = [
-        "https://dd-agent-omnibus.s3.amazonaws.com/bazel/openssl-3.5.9.tar.gz",
-        "https://www.openssl.org/source/openssl-3.5.9.tar.gz",
+        "https://dd-agent-omnibus.s3.amazonaws.com/bazel/openssl-3.5.10.tar.gz",
+        "https://www.openssl.org/source/openssl-3.5.10.tar.gz",
     ],
 )
 
@@ -417,11 +417,11 @@ http_archive(
     files = {
         "BUILD.bazel": "//deps:krb5/krb5.BUILD.bazel",
     },
-    sha256 = "b7a4cd5ead67fb08b980b21abd150ff7217e85ea320c9ed0c6dadd304840ad35",
-    strip_prefix = "krb5-1.21.3",
+    sha256 = "fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b",
+    strip_prefix = "krb5-1.22.3",
     urls = [
-        "https://dd-agent-omnibus.s3.amazonaws.com/bazel/krb5-1.21.3.tar.gz",
-        "https://kerberos.org/dist/krb5/1.21/krb5-1.21.3.tar.gz",
+        "https://dd-agent-omnibus.s3.amazonaws.com/bazel/krb5-1.22.3.tar.gz",
+        "https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz",
     ],
 )
 
