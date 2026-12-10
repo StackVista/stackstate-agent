@@ -1,4 +1,4 @@
-//go:build otlp && test
+//go:build test
 
 package converterimpl
 
