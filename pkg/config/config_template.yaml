@@ -4512,6 +4512,7 @@ skip_validate_clustername: true
 #         # @param endpoint - string - optional - default: "0.0.0.0:4318"
 #         # @env DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT - string - optional - default: "0.0.0.0:4318"
 #         # The OTLP/HTTP listener endpoint.
+#         # Requests may be uncompressed or gzip-compressed by default.
 #
 #         endpoint: 0.0.0.0:4318
 

@@ -12,6 +12,7 @@ import (
 	"fmt"
 
 	"go.opentelemetry.io/collector/component"
+	"go.opentelemetry.io/collector/config/configoptional"
 	"go.opentelemetry.io/collector/config/configtelemetry"
 	"go.opentelemetry.io/collector/confmap"
 	"go.opentelemetry.io/collector/exporter"
@@ -51,6 +52,21 @@ import (
 
 var pipelineError = atomic.NewError(nil)
 
+type otlpReceiverFactory struct {
+	receiver.Factory
+}
+
+func (f otlpReceiverFactory) CreateDefaultConfig() component.Config {
+	cfg := f.Factory.CreateDefaultConfig().(*otlpreceiver.Config)
+	httpCfg := *cfg.HTTP.GetOrInsertDefault()
+	// Use the supported allowlist until the collector upgrade tracked in #632.
+	// Include "" so ordinary, uncompressed OTLP requests remain accepted.
+	httpCfg.ServerConfig.CompressionAlgorithms = []string{"", "gzip"}
+	// Keep HTTP optional: changing its defaults must not enable the listener.
+	cfg.HTTP = configoptional.Default(httpCfg)
+	return cfg
+}
+
 func getComponents(
 	s serializer.MetricSerializer,
 	logsAgentChannel chan *message.Message,
@@ -72,7 +88,7 @@ func getComponents(
 	}
 
 	receivers, err := otelcol.MakeFactoryMap[receiver.Factory](
-		otlpreceiver.NewFactory(),
+		otlpReceiverFactory{Factory: otlpreceiver.NewFactory()},
 	)
 	if err != nil {
 		errs = append(errs, err)

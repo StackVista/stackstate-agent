@@ -1,0 +1,7 @@
+---
+upgrade:
+  - |
+    OTLP/HTTP ingestion now accepts only uncompressed and gzip requests by
+    default. Configure clients using other encodings to send gzip or uncompressed
+    requests. Explicit ``otlp_config.receiver.protocols.http.compression_algorithms``
+    settings are still honored.
