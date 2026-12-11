@@ -1,0 +1,9 @@
+---
+upgrade:
+  - |
+    The agent is no longer built with OTLP ingest. ``otlp_config`` settings
+    have no effect; send OTLP data to the OpenTelemetry collector instead.
+security:
+  - |
+    Removing OTLP ingest removes ``go.opentelemetry.io/collector/config/configgrpc``
+    and ``confighttp`` from the agent binary, addressing GHSA-vf52-ppm4-c35w.

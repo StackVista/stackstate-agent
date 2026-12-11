@@ -84,7 +84,7 @@ ALL_TAGS = {
 
 # AGENT_TAGS lists the tags needed when building the agent.
 # [sts] STS does not compile docker SDK code, trivy SBOM scanning, shared-library
-# Go check loader, system-probe checks, or CEL filters into the main agent binary.
+# Go check loader, system-probe checks, CEL filters, or OTLP ingest (otlp) into the main agent binary.
 # Adds bundle_installer (STS-specific), grpcnotrace + no_dynamic_plugins for size/footprint hardening.
 AGENT_TAGS = {
     "bundle_installer",
@@ -107,7 +107,6 @@ AGENT_TAGS = {
     "nvml",
     "oracle",
     "orchestrator",
-    "otlp",
     "podman",
     "python",
     "systemd",
