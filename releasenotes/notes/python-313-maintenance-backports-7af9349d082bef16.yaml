@@ -1,0 +1,5 @@
+---
+fixes:
+  - |
+    Apply upstream Python 3.13 maintenance fixes to the embedded runtime,
+    retaining the Python 3.13 ABI and existing integration compatibility.

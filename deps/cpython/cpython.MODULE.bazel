@@ -12,6 +12,13 @@ http_archive(
     patches = [
         "//deps/cpython:0001-customize-windows-build-script.patch",
         "//deps/cpython:0002-Set-the-install-name-to-use-rpath-instead-of-absolut.patch",
+        "//deps/cpython:0003-http-client-framing.patch",
+        "//deps/cpython:0004-tarfile-drive-relative-paths.patch",
+        "//deps/cpython:0005-cookiejar-expiry-policy.patch",
+        "//deps/cpython:0006-archive-cli-import-path.patch",
+        "//deps/cpython:0007-imap-starttls-state.patch",
+        "//deps/cpython:0008-cookie-attribute-separators.patch",
+        "//deps/cpython:0009-socket-address-null-bytes.patch",
     ],
     sha256 = "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
     strip_prefix = "Python-{}".format(PYTHON_VERSION),

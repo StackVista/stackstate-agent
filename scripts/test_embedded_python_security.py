@@ -1,19 +1,28 @@
 """Check security fixes using the packaged Python interpreter and dependencies."""
 
 import contextlib
+import email.message
 import hashlib
+import http.client
+import http.cookiejar
+import http.cookies
+import imaplib
 import io
 import json
 import os
 import platform
 import re
 import shutil
+import socket
 import ssl
 import stringprep
+import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
+import urllib.request
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -24,6 +33,117 @@ from oauthlib.oauth2 import BearerToken, DeviceCodeGrant
 
 
 class EmbeddedPythonSecurityTests(unittest.TestCase):
+    def test_socket_rejects_null_bytes(self):
+        for host in ("127.0.0.1\0.invalid", b"127.0.0.1\0.invalid"):
+            with self.subTest(host=host), self.assertRaises((ValueError, UnicodeError)):
+                socket.getaddrinfo(host, 80)
+        for port in ("80\0ignored", b"80\0ignored"):
+            with self.subTest(port=port), self.assertRaises(ValueError):
+                socket.getaddrinfo("127.0.0.1", port)
+        self.assertTrue(socket.getaddrinfo("127.0.0.1", 80, flags=socket.AI_NUMERICHOST))
+
+    def test_http_response_framing(self):
+        def response(headers, body):
+            connection = mock.Mock()
+            connection.makefile.return_value = io.BytesIO(b"HTTP/1.1 200 OK\r\n" + headers + b"\r\n" + body)
+            result = http.client.HTTPResponse(connection)
+            result.begin()
+            self.addCleanup(result.close)
+            return result
+
+        for length in (b"+5", b"5_0", b"5 0"):
+            with self.subTest(length=length):
+                result = response(b"Content-Length: " + length + b"\r\n", b"hello")
+                self.assertIsNone(result.length)
+                self.assertEqual(result.read(), b"hello")
+        result = response(b"Content-Length: 5 \t\r\n", b"helloextra")
+        self.assertEqual(result.length, 5)
+        self.assertEqual(result.read(), b"hello")
+        for size in (b"-5", b"+5", b"0x5", b"1_f", b" 5"):
+            with self.subTest(size=size):
+                result = response(b"Transfer-Encoding: chunked\r\n", size + b"\r\nhello\r\n0\r\n\r\n")
+                with self.assertRaises(http.client.IncompleteRead):
+                    result.read()
+        result = response(b"Transfer-Encoding: chunked\r\n", b"5\r\nhello\r\n0\r\n\r\n")
+        self.assertEqual(result.read(), b"hello")
+
+    def test_cookie_expiry_obeys_domain_policy(self):
+        jar = http.cookiejar.CookieJar()
+
+        def receive(host, cookie):
+            headers = email.message.Message()
+            headers["Set-Cookie"] = cookie
+            response = mock.Mock()
+            response.info.return_value = headers
+            jar.extract_cookies(response, urllib.request.Request(f"https://{host}/"))
+
+        receive("www.victim.test", "session=retained; Domain=.victim.test; Path=/")
+        for expiry in ("Max-Age=0", "Expires=Thu, 01 Jan 1970 00:00:00 GMT"):
+            with self.subTest(expiry=expiry):
+                receive("www.attacker.test", f"session=x; Domain=.victim.test; Path=/; {expiry}")
+                self.assertEqual([cookie.value for cookie in jar], ["retained"])
+        receive("www.victim.test", "session=x; Domain=.victim.test; Path=/; Max-Age=0")
+        self.assertEqual(len(jar), 0)
+
+    def test_cookie_attributes_reject_separators(self):
+        for attribute in http.cookies.Morsel._reserved:
+            if attribute == "comment":
+                continue
+            with self.subTest(attribute=attribute):
+                morsel = http.cookies.Morsel()
+                with self.assertRaises(http.cookies.CookieError):
+                    morsel[attribute] = "value; SameSite=None"
+                with self.assertRaises(http.cookies.CookieError):
+                    morsel.update({attribute: "value; SameSite=None"})
+        cookie = http.cookies.SimpleCookie()
+        cookie["session"] = "value"
+        cookie["session"]["samesite"] = "Strict"
+        cookie["session"]["comment"] = "a;b"
+        self.assertIn("SameSite=Strict", cookie.output())
+        self.assertIn(r'Comment="a\073b"', cookie.output())
+
+    def test_imap_starttls_discards_plaintext_state(self):
+        # Exercise the installed 3.13 implementation without an external server.
+        client = object.__new__(imaplib.IMAP4)
+        client.state = "NONAUTH"
+        client.capabilities = ("IMAP4REV1", "STARTTLS")
+        client._tls_established = False
+        client.host = "imap.example.invalid"
+        client.sock = mock.Mock()
+        plaintext_socket = client.sock
+        client.untagged_responses = {"EXISTS": [b"3"], "FLAGS": [b"\\Injected"]}
+        client._simple_command = mock.Mock(return_value=("OK", [None]))
+        client._get_capabilities = mock.Mock()
+        context = mock.Mock()
+        self.assertEqual(client.starttls(context), ("OK", [None]))
+        self.assertEqual(client.untagged_responses, {})
+        context.wrap_socket.assert_called_once_with(plaintext_socket, server_hostname=client.host)
+        self.assertTrue(client._tls_established)
+
+    def test_archive_cli_avoids_extracted_module_import(self):
+        # Extract a harmless canary, then trigger a lazy traceback import with
+        # a CRC error. The extracted module must never execute.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "input.zip"
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as output:
+                output.writestr("traceback.py", "open('canary', 'w').write('executed')\n")
+                output.writestr("broken", b"unique-content-to-corrupt")
+            archive.write_bytes(
+                archive.read_bytes().replace(b"unique-content-to-corrupt", b"changed-content-to-break!")
+            )
+            result = subprocess.run(
+                [sys.executable, "-E", "-m", "zipfile", "-e", str(archive), "."],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertTrue((root / "traceback.py").is_file())
+            self.assertIn("Bad CRC-32", result.stderr)
+            self.assertFalse((root / "canary").exists(), result.stderr)
+
     def test_oauth_device_flow_requires_valid_device_code(self):
         # CVE-2026-49272: knowing a valid client ID must not bypass device
         # authorization. Exercise the packaged library with an accepted client.
