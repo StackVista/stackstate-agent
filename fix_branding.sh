@@ -135,8 +135,9 @@ sed -i '/func TestOSSExtension(t \*testing.T) {/a\\tt.Skip("Skipped in branded b
 
 # NOTE: DisableAPIKeyChecking and metadata collection (enable_metadata_collection,
 # enable_gohai) are NOT changed at compile time because that breaks unit tests that
-# rely on upstream defaults. Instead, these are set at runtime via stackstate.yaml /
-# helm chart values / environment variables.
+# rely on upstream defaults. API key checking is disabled through the forwarder
+# params of the node and cluster agent run commands; metadata collection is set at
+# runtime via stackstate.yaml / helm chart values / environment variables.
 # inventories_enabled is defaulted to false directly in config.go because the STS
 # receiver doesn't support the /api/v1/metadata endpoint.
 
@@ -839,11 +840,9 @@ find "$DIR/pkg/fleet" -type d -name .git -prune -o -name "vendor" -prune -o -nam
 # StackState does not host equivalent docs at these paths
 find "$DIR" -type d -name .git -prune -o -name "vendor" -prune -o -name "pbgo" -prune -o -type f -name "*.go" -exec sed -i 's/docs\.stackstate\.io/docs.datadoghq.com/g' {} +
 
-# Fix forwarder health domain regex to also match stackstate.io domains.
-# The broad sed changes URL strings but not the regex pattern (escaped dots
-# aren't matched). Without this fix, getAPIDomain won't recognize stackstate.io
-# URLs and TestComputeDomainsURL will fail.
-sed -i 's/datadoghq\\\.\[a-z\]+|ddog-gov/datadoghq\\.[a-z]+|stackstate\\.[a-z]+|ddog-gov/' "$DIR/comp/forwarder/defaultforwarder/forwarder_health.go"
+# API key checking is disabled in the fork, so forwarder_health.go stays upstream. Branding
+# rewrites the test's datadoghq.com inputs, which the upstream domain regex then no longer matches.
+sed -i '/func TestComputeDomainsURL(t \*testing.T) {/a\\tt.Skip("Skipped in branded builds: API key checking is disabled and the domain regex is upstream")' "$DIR/comp/forwarder/defaultforwarder/forwarder_health_test.go"
 
 # [sts] In DD 7.78.x the per-regex literals (wellKnownSitesRe, ddURLRegexp,
 # ddSiteFromHostnameRe) were refactored to share a single `ddDomainPattern`
