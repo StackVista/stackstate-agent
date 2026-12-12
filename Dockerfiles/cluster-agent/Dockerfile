@@ -25,7 +25,7 @@ RUN chmod 755 entrypoint.sh \
 # Actual docker image construction #
 ####################################
 
-FROM ${BCI_IMAGE_REGISTRY}/bci-base:15.7@sha256:60f78d5b2dc6ce0410ebe028dfce1cc4e2c72524acd9738fdf01284147fab9e7 AS software
+FROM ${BCI_IMAGE_REGISTRY}/bci-base:16.1@sha256:ecc6c60b50fb5a18fa939de4360f0e70750abd48f2755dc64df6718761e59766 AS software
 # as per comment here: https://github.com/rancher/rancher/blob/main/package/Dockerfile#L12
 # No-op command to create an explicit layer - this fixes a weird buildkit/buildx bug on macos arm
 RUN :
