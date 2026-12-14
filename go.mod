@@ -491,7 +491,7 @@ require (
 	github.com/NYTimes/gziphandler v1.1.1 // indirect
 	github.com/Showmax/go-fqdn v1.0.0 // indirect
 	github.com/StackExchange/wmi v1.2.1 // indirect
-	github.com/StackVista/stackstate-receiver-go-client v0.0.0-20261211125747-9f98dbfc15e0
+	github.com/StackVista/stackstate-receiver-go-client v0.0.0-20261214102103-f0cec6cbdfbc
 	github.com/alecthomas/participle v0.7.1 // indirect
 	github.com/alecthomas/participle/v2 v2.1.4 // indirect
 	github.com/antchfx/xmlquery v1.5.1 // indirect
