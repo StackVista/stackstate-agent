@@ -428,7 +428,8 @@ func getSharedFxOption() fx.Option {
 		}),
 		lsof.Module(),
 		// Enable core agent specific features like persistence-to-disk
-		forwarder.Bundle(defaultforwarder.NewParams(defaultforwarder.WithFeatures(defaultforwarder.CoreFeatures))),
+		// [sts] The receiver's /api/v1/validate accepts any valid key, and the check sends the key as a query parameter.
+		forwarder.Bundle(defaultforwarder.NewParams(defaultforwarder.WithFeatures(defaultforwarder.CoreFeatures), defaultforwarder.WithDisableAPIKeyChecking())),
 		// workloadmeta setup
 		wmcatalog.GetCatalog(),
 		workloadmetafx.Module(defaults.DefaultParams()),
