@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   renovate:
-    uses: StackVista/renovate-config/.github/workflows/renovate.yml@d0c369893bc063c4f07752c785954cbc374771c8 # v1.3.0
+    uses: StackVista/renovate-config/.github/workflows/renovate.yml@e2deaa86995f47c6fe795b721d4f4e5dff0c13eb # v1.5.0
     with:
       allowed_commands: '["^bash \\.github/scripts/renovate-go-tidy\\.sh$"]'
       docker_registry_1: quay.io
