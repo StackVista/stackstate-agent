@@ -20,7 +20,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Approve verified Renovate PRs
-        uses: StackVista/renovate-config/.github/actions/auto-approve-renovate@d0c369893bc063c4f07752c785954cbc374771c8 # v1.3.0
+        uses: StackVista/renovate-config/.github/actions/auto-approve-renovate@36be87e16c69d63cd3d1b9339ab85d198afe3524 # v1.6.0
         with:
           app-client-id: ${{ vars.RENOVATE_APPROVAL_GH_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.RENOVATE_APPROVAL_GH_APP_PRIVATE_KEY }}
