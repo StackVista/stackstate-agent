@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Refresh the SUSE container runtime packages and embedded SOAP client,
+    validate repeated HTTP response lengths in embedded Python, and stop
+    installing the unused optional orjson package.

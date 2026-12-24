@@ -7,6 +7,7 @@ import http.client
 import http.cookiejar
 import http.cookies
 import imaplib
+import importlib.util
 import io
 import json
 import os
@@ -28,11 +29,53 @@ from unittest import mock
 
 import jwt
 from build._compat.tarfile import safe_extractall
+from lxml import etree
 from oauthlib.common import Request
 from oauthlib.oauth2 import BearerToken, DeviceCodeGrant
+from zeep import Client, xsd
+from zeep.transports import Transport
 
 
 class EmbeddedPythonSecurityTests(unittest.TestCase):
+    def test_optional_json_extra_is_absent(self):
+        self.assertIsNone(importlib.util.find_spec("orjson"))
+
+    def test_soap_client_with_packaged_dependencies(self):
+        wsdl = b"""<?xml version="1.0"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+ xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+ xmlns:tns="urn:embedded-test" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+ targetNamespace="urn:embedded-test">
+ <message name="EchoInput"><part name="value" type="xsd:string"/></message>
+ <message name="EchoOutput"><part name="value" type="xsd:string"/></message>
+ <portType name="EchoPort">
+  <operation name="Echo"><input message="tns:EchoInput"/><output message="tns:EchoOutput"/></operation>
+ </portType>
+ <binding name="EchoBinding" type="tns:EchoPort">
+  <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+  <operation name="Echo"><soap:operation soapAction="Echo"/>
+   <input><soap:body use="literal" namespace="urn:embedded-test"/></input>
+   <output><soap:body use="literal" namespace="urn:embedded-test"/></output>
+  </operation>
+ </binding>
+ <service name="EchoService"><port name="EchoPort" binding="tns:EchoBinding">
+  <soap:address location="https://example.invalid/soap"/>
+ </port></service>
+</definitions>"""
+        transport = Transport()
+        self.addCleanup(transport.session.close)
+        client = Client(io.BytesIO(wsdl), transport=transport)
+        reply = mock.Mock(status_code=200, headers={"Content-Type": "text/xml"})
+        reply.content = b"""<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
+<s:Body><EchoResponse xmlns="urn:embedded-test"><value>hello</value></EchoResponse></s:Body>
+</s:Envelope>"""
+        with mock.patch.object(transport, "post", return_value=reply) as post:
+            self.assertEqual(client.service.Echo("hello"), "hello")
+        self.assertEqual(post.call_args.args[0], "https://example.invalid/soap")
+        request = etree.fromstring(post.call_args.args[1])
+        self.assertEqual(request.find(".//value").text, "hello")
+        self.assertIsInstance(client.get_type("xsd:string"), xsd.String)
+
     def test_socket_rejects_null_bytes(self):
         for host in ("127.0.0.1\0.invalid", b"127.0.0.1\0.invalid"):
             with self.subTest(host=host), self.assertRaises((ValueError, UnicodeError)):
@@ -58,6 +101,29 @@ class EmbeddedPythonSecurityTests(unittest.TestCase):
                 self.assertEqual(result.read(), b"hello")
         result = response(b"Content-Length: 5 \t\r\n", b"helloextra")
         self.assertEqual(result.length, 5)
+        self.assertEqual(result.read(), b"hello")
+        for lengths in (
+            b"Content-Length: 5\r\nContent-Length: 6\r\n",
+            b"Content-Length: 5, 6\r\n",
+            b"Content-Length: 5\r\nContent-Length: 5, 6\r\n",
+        ):
+            with self.subTest(lengths=lengths):
+                with self.assertRaisesRegex(http.client.HTTPException, "conflicting Content-Length"):
+                    response(lengths, b"helloextra")
+        for lengths in (
+            b"Content-Length: 5\r\ncontent-length:\t5 \r\n",
+            b"Content-Length: 5,\t5 \r\n",
+            b"Content-Length: 5\r\nContent-Length: 5, 5\r\n",
+        ):
+            with self.subTest(lengths=lengths):
+                result = response(lengths, b"helloextra")
+                self.assertEqual(result.length, 5)
+                self.assertEqual(result.read(), b"hello")
+        # Transfer-Encoding takes precedence over Content-Length.
+        result = response(
+            b"Transfer-Encoding: chunked\r\nContent-Length: 5\r\nContent-Length: 6\r\n",
+            b"5\r\nhello\r\n0\r\n\r\n",
+        )
         self.assertEqual(result.read(), b"hello")
         for size in (b"-5", b"+5", b"0x5", b"1_f", b" 5"):
             with self.subTest(size=size):
