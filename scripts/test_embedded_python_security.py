@@ -38,7 +38,14 @@ from zeep.transports import Transport
 
 class EmbeddedPythonSecurityTests(unittest.TestCase):
     def test_optional_json_extra_is_absent(self):
+        from stackstate_checks.base.utils import common
+
         self.assertIsNone(importlib.util.find_spec("orjson"))
+        with mock.patch.object(common, "read_file", return_value='{"name": "check", "values": [1, null, true]}'):
+            self.assertEqual(
+                common.load_json_from_file("check.json"),
+                {"name": "check", "values": [1, None, True]},
+            )
 
     def test_soap_client_with_packaged_dependencies(self):
         wsdl = b"""<?xml version="1.0"?>

@@ -5,7 +5,7 @@ unmodified upstream patches listed below. Keep the upstream tests
 and documentation in each patch. Remove a patch when updating to a maintenance
 release that includes it.
 
-| Patch | Upstream 3.13 commit | Change |
+| Patch | Upstream commit | Change |
 | --- | --- | --- |
 | `0003` | [950b3787b3a6](https://github.com/python/cpython/commit/950b3787b3a63e9d1175c456c22a63f0b0e5df0d) | Validate HTTP response framing, preserving optional header whitespace |
 | `0004` | [0f15713e237d](https://github.com/python/cpython/commit/0f15713e237d478862c0e948882fba8defd9ca4b) | Reject Windows drive-relative archive paths |
