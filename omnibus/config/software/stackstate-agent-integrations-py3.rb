@@ -47,6 +47,10 @@ blacklist_packages.push(/^aerospike==/)
 blacklist_packages.push(/^ddtrace==/)
 # Keep the device authorization fix even when building an older integrations ref.
 blacklist_packages.push(/^oauthlib==/)
+# Select the SOAP client version independently of older integrations refs.
+blacklist_packages.push(/^zeep==/)
+# The checks use the standard JSON library; do not install the unused JSON extra.
+blacklist_packages.push(/^orjson==/)
 
 
 if suse?
@@ -70,13 +74,6 @@ if arm_target?
   blacklist_folders.push('aerospike')
   blacklist_folders.push('ibm_mq')
   blacklist_packages.push(/^pymqi==/)
-end
-
-# _64_bit checks the kernel arch.  On windows, the builder is 64 bit
-# even when doing a 32 bit build.  Do a specific check for the 32 bit
-# build
-if arm_target? || !_64_bit? || (windows? && windows_arch_i386?)
-  blacklist_packages.push(/^orjson==/)
 end
 
 final_constraints_file = 'final_constraints-py3.txt'
@@ -172,6 +169,7 @@ build do
     requirements.push("certifi>=2026.10.19\n")
     requirements.push("ddtrace==4.15.6\n")
     requirements.push("oauthlib>=4.0.1\n")
+    requirements.push("zeep==5.0.0\n")
 
     # Render the filtered requirements file
     erb source: "static_requirements.txt.erb",
