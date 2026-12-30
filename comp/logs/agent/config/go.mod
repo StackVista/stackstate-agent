@@ -14,7 +14,7 @@ require (
 	github.com/DataDog/datadog-agent/pkg/util/scrubber v0.78.3-rc.2
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/atomic v1.11.0
-	go.yaml.in/yaml/v3 v3.0.5
+	go.yaml.in/yaml/v3 v3.0.6
 )
 
 require (
