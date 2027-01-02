@@ -28,7 +28,7 @@ RUN dpkg -x /stackstate-agent*_${ARCH}.deb . \
 #   - copy default config files
 COPY stackstate*.yaml etc/stackstate-agent/
 
-FROM ${BCI_IMAGE_REGISTRY}/bci-base:15.7@sha256:76e1982c8f97d23ca29f870653ddceb57a7ee2eb5c45e28ce7032dc92c0299fb AS software
+FROM ${BCI_IMAGE_REGISTRY}/bci-base:15.7@sha256:e3f4829885ac6b92665deb6a556e29d99efd540d4116adfbcca1b9c3cffc54b8 AS software
 # as per comment here: https://github.com/rancher/rancher/blob/main/package/Dockerfile#L12
 # No-op command to create an explicit layer - this fixes a weird buildkit/buildx bug on macos arm
 RUN :
@@ -36,7 +36,7 @@ RUN :
 # Actual docker image construction #
 ####################################
 
-FROM ${BCI_IMAGE_REGISTRY}/bci-micro:15.7@sha256:45c544029313e7685a33e51d21d3142c81c2e413c6df1ed8a5ffda19419f6b71
+FROM ${BCI_IMAGE_REGISTRY}/bci-micro:15.7@sha256:501ae299ae409911bf2da45d42005297d3adae94f919ec7d45f71e89d0e3c5db
 LABEL maintainer="StackState <info@stackstate.com>"
 # Install system packages using builder image that has zypper
 
