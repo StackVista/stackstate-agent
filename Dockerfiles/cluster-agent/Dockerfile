@@ -30,7 +30,7 @@ FROM ${BCI_IMAGE_REGISTRY}/bci-base:15.7@sha256:e3f4829885ac6b92665deb6a556e29d9
 # No-op command to create an explicit layer - this fixes a weird buildkit/buildx bug on macos arm
 RUN :
 
-FROM ${BCI_IMAGE_REGISTRY}/bci-micro:15.7@sha256:501ae299ae409911bf2da45d42005297d3adae94f919ec7d45f71e89d0e3c5db AS final
+FROM ${BCI_IMAGE_REGISTRY}/bci-micro:16.1@sha256:bb5b2ba7a30ebb22788cb4dbb850b54b1518d1465d00955b3b9e65edbcd22c3e AS final
 LABEL maintainer="StackState <info@stackstate.com>"
 
 ARG user="stackstate-agent"
