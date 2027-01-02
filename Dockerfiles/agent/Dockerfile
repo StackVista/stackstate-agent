@@ -36,7 +36,7 @@ RUN :
 # Actual docker image construction #
 ####################################
 
-FROM ${BCI_IMAGE_REGISTRY}/bci-micro:15.7@sha256:501ae299ae409911bf2da45d42005297d3adae94f919ec7d45f71e89d0e3c5db
+FROM ${BCI_IMAGE_REGISTRY}/bci-micro:16.1@sha256:bb5b2ba7a30ebb22788cb4dbb850b54b1518d1465d00955b3b9e65edbcd22c3e
 LABEL maintainer="StackState <info@stackstate.com>"
 # Install system packages using builder image that has zypper
 
